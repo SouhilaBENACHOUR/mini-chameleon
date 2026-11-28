@@ -68,6 +68,7 @@ if (OpenMP_C_FOUND)
   set_source_files_properties(
     dgemm_omp.c
     dgemm_tiled_omp.c
+    dgetrf_tiled_mpi.c
     # ADD HERE: your OpenMP version
     PROPERTIES
     COMPILE_FLAGS ${OpenMP_C_FLAGS} )

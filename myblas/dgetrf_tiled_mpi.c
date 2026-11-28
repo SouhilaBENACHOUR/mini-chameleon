@@ -16,6 +16,7 @@
 #include "myblas.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <omp.h>
 
 int
 dgetrf_tiled_mpi( CBLAS_LAYOUT layout,
@@ -49,6 +50,9 @@ dgetrf_tiled_mpi( CBLAS_LAYOUT layout,
     Amkp = malloc( (size_t)nalloc * sizeof(double*) );
     req  = malloc( (size_t)nalloc * sizeof(MPI_Request) );
 
+    /* Grille 1D (P=1) : pas de MPI_Send/Recv dans la mise a jour -> les colonnes n sont independantes */
+    int oneD = ( MT > 1 ) ? ( get_rank_of( 1, 0 ) == get_rank_of( 0, 0 ) ) : 1;
+
     for( k=0; k<KT; k++) {
         int mk = k == (MT-1) ? M - k * b : b;
         int nk = k == (NT-1) ? N - k * b : b;
@@ -68,40 +72,54 @@ dgetrf_tiled_mpi( CBLAS_LAYOUT layout,
         MPI_Bcast( Akkptr, b*b, MPI_DOUBLE, get_rank_of( k, k ), MPI_COMM_WORLD );
         t_bcast_kk += MPI_Wtime() - t0;
 
+        /* dtrsm de la ligne k : colonnes n independantes -> OpenMP */
+        t0 = MPI_Wtime();
+        #pragma omp parallel for schedule(dynamic)
         for( n=k+1; n<NT; n++) {
             int nn = n == (NT-1) ? N - n * b : b;
 
             if ( get_rank_of( k, n ) == global_options.mpirank ) {
-                t0 = MPI_Wtime();
                 cblas_dtrsm( CblasColMajor, CblasLeft, CblasLower, CblasNoTrans, CblasUnit,
                              kk, nn,
                              1., Akkptr,          b,
                                  A[ MT * n + k ], b );
-                t_trsm += MPI_Wtime() - t0;
             }
         }
+        t_trsm += MPI_Wtime() - t0;
 
-        /* Phase A : dtrsm de la colonne k par son proprietaire, puis diffusion non bloquante */
-        for( m=k+1; m<MT; m++) {
-            int mm = m == (MT-1) ? M - m * b : b;
-            int owner = get_rank_of( m, k );
-
-            if ( owner == global_options.mpirank ) {
-                Amkp[m] = A[ MT * k + m ];
-                t0 = MPI_Wtime();
-                cblas_dtrsm( CblasColMajor, CblasRight, CblasUpper, CblasNoTrans, CblasNonUnit,
-                             mm, kk,
-                             1., Akkptr, b,
-                                 Amkp[m], b );
-                t_trsm += MPI_Wtime() - t0;
-            }
-            else {
-                Amkp[m] = Abuf + (size_t)m * b * b;
-            }
+        /* Phase A : par paquets de CH tuiles : dtrsm paralleles (OpenMP) puis diffusion non bloquante */
+        int CH = omp_get_max_threads();
+        for( int m0=k+1; m0<MT; m0+=CH ) {
+            int m1 = my_imin( m0 + CH, MT );
 
             t0 = MPI_Wtime();
-            MPI_Ibcast( Amkp[m], b*b, MPI_DOUBLE, owner, MPI_COMM_WORLD, &req[m] );
-            t_post += MPI_Wtime() - t0;
+            #pragma omp parallel for schedule(dynamic)
+            for( m=m0; m<m1; m++) {
+                int mm = m == (MT-1) ? M - m * b : b;
+
+                if ( get_rank_of( m, k ) == global_options.mpirank ) {
+                    cblas_dtrsm( CblasColMajor, CblasRight, CblasUpper, CblasNoTrans, CblasNonUnit,
+                                 mm, kk,
+                                 1., Akkptr, b,
+                                     A[ MT * k + m ], b );
+                }
+            }
+            t_trsm += MPI_Wtime() - t0;
+
+            for( m=m0; m<m1; m++) {
+                int owner = get_rank_of( m, k );
+
+                if ( owner == global_options.mpirank ) {
+                    Amkp[m] = A[ MT * k + m ];
+                }
+                else {
+                    Amkp[m] = Abuf + (size_t)m * b * b;
+                }
+
+                t0 = MPI_Wtime();
+                MPI_Ibcast( Amkp[m], b*b, MPI_DOUBLE, owner, MPI_COMM_WORLD, &req[m] );
+                t_post += MPI_Wtime() - t0;
+            }
         }
 
         /* Phase B : attente de chaque tuile puis mises a jour de la ligne m */
@@ -111,6 +129,23 @@ dgetrf_tiled_mpi( CBLAS_LAYOUT layout,
             t0 = MPI_Wtime();
             MPI_Wait( &req[m], MPI_STATUS_IGNORE );
             t_wait += MPI_Wtime() - t0;
+
+            if ( oneD ) {
+                t0 = MPI_Wtime();
+                #pragma omp parallel for schedule(dynamic)
+                for( n=k+1; n<NT; n++) {
+                    int nn = n == (NT-1) ? N - n * b : b;
+                    if ( get_rank_of( m, n ) == global_options.mpirank ) {
+                        dgemm_seq( CblasColMajor, CblasNoTrans, CblasNoTrans,
+                                   mm, nn, kk,
+                                   -1., Amkp[m], b,
+                                        A[ MT * n + k ], b,
+                                   1.,  A[ MT * n + m ], b );
+                    }
+                }
+                t_gemm += MPI_Wtime() - t0;
+                continue;
+            }
 
             for( n=k+1; n<NT; n++) {
                 int nn = n == (NT-1) ? N - n * b : b;
