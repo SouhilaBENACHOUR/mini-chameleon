@@ -1,0 +1,18 @@
+== 1 noeud, 24x1
+M= 8000 N= 8000 b= 64: 3.069251e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.296330e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.295168e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.280378e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.273481e+02 GFlop/s
+== 1 noeud, 4x6
+M= 8000 N= 8000 b= 64: 3.598817e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.733485e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.718552e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.739154e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.704743e+02 GFlop/s
+== 1 noeud, vendor OpenBLAS 24 threads
+M= 8000 N= 8000: 3.133286e+02 GFlop/s
+M= 8000 N= 8000: 2.758428e+02 GFlop/s
+M= 8000 N= 8000: 2.648535e+02 GFlop/s
+M= 8000 N= 8000: 3.043372e+02 GFlop/s
+M= 8000 N= 8000: 3.060614e+02 GFlop/s
