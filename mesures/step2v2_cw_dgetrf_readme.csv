@@ -1,0 +1,16 @@
+routine,mode,version,size,median_gflops
+dgetrf,cold,seq,100,4.693262e+00
+dgetrf,cold,vendor,100,2.141586e+00
+dgetrf,warm,seq,100,5.355
+dgetrf,cold,seq,200,6.708965e+00
+dgetrf,cold,vendor,200,8.026435e+00
+dgetrf,warm,seq,200,8.806
+dgetrf,cold,seq,500,1.043239e+01
+dgetrf,cold,vendor,500,1.785212e+01
+dgetrf,warm,seq,500,10.711
+dgetrf,cold,seq,999,1.223466e+01
+dgetrf,cold,vendor,999,2.406153e+01
+dgetrf,warm,seq,999,12.132
+dgetrf,cold,seq,1000,1.165525e+01
+dgetrf,cold,vendor,1000,2.456460e+01
+dgetrf,warm,seq,1000,11.555

@@ -1,0 +1,11 @@
+routine,mode,version,size,median_gflops
+ddot,cold,seq,1000,2.000000e+00
+ddot,warm,seq,1000,1.675654e+00
+ddot,cold,seq,10000,1.666667e+00
+ddot,warm,seq,10000,1.662796e+00
+ddot,cold,seq,100000,1.652893e+00
+ddot,warm,seq,100000,1.653916e+00
+ddot,cold,seq,1000000,1.479290e+00
+ddot,warm,seq,1000000,1.525893e+00
+ddot,cold,seq,10000000,1.291823e+00
+ddot,warm,seq,10000000,1.353742e+00
