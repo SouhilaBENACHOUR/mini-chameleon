@@ -1,16 +1,8 @@
 /**
- *
  * @file dgetrf_omp.c
  *
- * @copyright 2019-2021 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
- *                      Univ. Bordeaux. All rights reserved.
- *
- * @brief OpenMP implementation of the dgetrf.
- *
- * @version 0.2.0
- * @author Mathieu Faverge
- * @date 2021-09-21
- *
+ * @brief OpenMP implementation of the dgetrf (LU without pivoting).
+ *        Fork-join version: the trailing update is split in column chunks.
  */
 #include "myblas.h"
 #include <assert.h>
@@ -18,10 +10,58 @@
 int
 dgetrf_omp( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
 {
-    int m, n, k;
-    int K = ( M > N ) ? N : M;
+    int b   = myblas_getenv_value_int( "LU_BLOCKSIZE", 128 ); /* panel width */
+    int nbc = myblas_getenv_value_int( "LU_CHUNK", 16 );     /* columns per task */
+    int k;
+    int K = ( M < N ) ? M : N;
 
-    return ALGONUM_NOT_IMPLEMENTED; /* Success */
+    if ( b < 1 )   b = 32;
+    if ( nbc < 1 ) nbc = 64;
+    if ( layout != CblasColMajor ) {
+        return ALGONUM_NOT_IMPLEMENTED;
+    }
+
+    for ( k = 0; k < K; k += b ) {
+        int kb = ( K - k < b ) ? K - k : b;
+
+        /* Factorize the diagonal block A(k,k) */
+        dgetf2( CblasColMajor, kb, kb, A + lda * k + k, lda );
+
+        /* U12 = L11^{-1} A12 */
+        if ( k + kb < N ) {
+            cblas_dtrsm( CblasColMajor, CblasLeft, CblasLower,
+                         CblasNoTrans, CblasUnit,
+                         kb, N - k - kb, 1.0,
+                         A + lda * k + k, lda,
+                         A + lda * ( k + kb ) + k, lda );
+        }
+
+        /* L21 = A21 U11^{-1} */
+        if ( k + kb < M ) {
+            cblas_dtrsm( CblasColMajor, CblasRight, CblasUpper,
+                         CblasNoTrans, CblasNonUnit,
+                         M - k - kb, kb, 1.0,
+                         A + lda * k + k, lda,
+                         A + lda * k + ( k + kb ), lda );
+        }
+
+        /* A22 = A22 - L21 * U12, one column chunk per OpenMP iteration */
+        if ( k + kb < M && k + kb < N ) {
+            int j;
+            #pragma omp parallel for schedule(dynamic)
+            for ( j = k + kb; j < N; j += nbc ) {
+                int jb = ( N - j < nbc ) ? N - j : nbc;
+                dgemm_seq( CblasColMajor, CblasNoTrans, CblasNoTrans,
+                           M - k - kb, jb, kb, -1.0,
+                           A + lda * k + ( k + kb ), lda,
+                           A + lda * j + k, lda,
+                           1.0,
+                           A + lda * j + ( k + kb ), lda );
+            }
+        }
+    }
+
+    return ALGONUM_SUCCESS;
 }
 
 /* To make sure we use the right prototype */
