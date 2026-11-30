@@ -27,7 +27,7 @@ dgetrf_omp( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
         int kb = ( K - k < b ) ? K - k : b;
 
         /* Factorize the diagonal block A(k,k) */
-        dgetf2( CblasColMajor, kb, kb, A + lda * k + k, lda );
+        dgetf2_vecto( CblasColMajor, kb, kb, A + lda * k + k, lda );
 
         /* U12 = L11^{-1} A12 */
         if ( k + kb < N ) {
