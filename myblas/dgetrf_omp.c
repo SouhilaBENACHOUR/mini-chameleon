@@ -29,15 +29,6 @@ dgetrf_omp( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
         /* Factorize the diagonal block A(k,k) */
         dgetf2_vecto( CblasColMajor, kb, kb, A + lda * k + k, lda );
 
-        /* U12 = L11^{-1} A12 */
-        if ( k + kb < N ) {
-            cblas_dtrsm( CblasColMajor, CblasLeft, CblasLower,
-                         CblasNoTrans, CblasUnit,
-                         kb, N - k - kb, 1.0,
-                         A + lda * k + k, lda,
-                         A + lda * ( k + kb ) + k, lda );
-        }
-
         /* L21 = A21 U11^{-1}: rows of A21 are independent, one row chunk per OpenMP iteration */
         if ( k + kb < M ) {
             int i;
@@ -58,6 +49,12 @@ dgetrf_omp( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
             #pragma omp parallel for schedule(dynamic)
             for ( j = k + kb; j < N; j += nbc ) {
                 int jb = ( N - j < nbc ) ? N - j : nbc;
+                /* U12 = L11^{-1} A12, restricted to this column chunk */
+                cblas_dtrsm( CblasColMajor, CblasLeft, CblasLower,
+                             CblasNoTrans, CblasUnit,
+                             kb, jb, 1.0,
+                             A + lda * k + k, lda,
+                             A + lda * j + k, lda );
                 dgemm_seq( CblasColMajor, CblasNoTrans, CblasNoTrans,
                            M - k - kb, jb, kb, -1.0,
                            A + lda * k + ( k + kb ), lda,
@@ -65,6 +62,14 @@ dgetrf_omp( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
                            1.0,
                            A + lda * j + ( k + kb ), lda );
             }
+        }
+        else if ( k + kb < N ) {
+            /* No trailing update (M <= k+kb < N): U12 = L11^{-1} A12 is still needed */
+            cblas_dtrsm( CblasColMajor, CblasLeft, CblasLower,
+                         CblasNoTrans, CblasUnit,
+                         kb, N - k - kb, 1.0,
+                         A + lda * k + k, lda,
+                         A + lda * ( k + kb ) + k, lda );
         }
     }
 
