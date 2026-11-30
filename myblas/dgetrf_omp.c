@@ -12,11 +12,13 @@ dgetrf_omp( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
 {
     int b   = myblas_getenv_value_int( "LU_BLOCKSIZE", 128 ); /* panel width */
     int nbc = myblas_getenv_value_int( "LU_CHUNK", 16 );     /* columns per task */
+    int nbr = myblas_getenv_value_int( "LU_ROWCHUNK", 64 );  /* rows per task (trsm L21) */
     int k;
     int K = ( M < N ) ? M : N;
 
     if ( b < 1 )   b = 32;
     if ( nbc < 1 ) nbc = 64;
+    if ( nbr < 1 ) nbr = 64;
     if ( layout != CblasColMajor ) {
         return ALGONUM_NOT_IMPLEMENTED;
     }
@@ -36,13 +38,18 @@ dgetrf_omp( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
                          A + lda * ( k + kb ) + k, lda );
         }
 
-        /* L21 = A21 U11^{-1} */
+        /* L21 = A21 U11^{-1}: rows of A21 are independent, one row chunk per OpenMP iteration */
         if ( k + kb < M ) {
-            cblas_dtrsm( CblasColMajor, CblasRight, CblasUpper,
-                         CblasNoTrans, CblasNonUnit,
-                         M - k - kb, kb, 1.0,
-                         A + lda * k + k, lda,
-                         A + lda * k + ( k + kb ), lda );
+            int i;
+            #pragma omp parallel for schedule(dynamic)
+            for ( i = k + kb; i < M; i += nbr ) {
+                int ib = ( M - i < nbr ) ? M - i : nbr;
+                cblas_dtrsm( CblasColMajor, CblasRight, CblasUpper,
+                             CblasNoTrans, CblasNonUnit,
+                             ib, kb, 1.0,
+                             A + lda * k + k, lda,
+                             A + lda * k + i, lda );
+            }
         }
 
         /* A22 = A22 - L21 * U12, one column chunk per OpenMP iteration */
