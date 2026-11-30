@@ -31,7 +31,7 @@ dgetrf_tiled_omp( CBLAS_LAYOUT layout,
 
         dgetrf_seq( LAPACK_COL_MAJOR, mk, nk,
                     A[ MT * k + k ], b );
-
+        #pragma omp parallel for schedule(dynamic)
         for( n=k+1; n<NT; n++) {
             int nn = n == (NT-1) ? N - n * b : b;
 
@@ -40,6 +40,7 @@ dgetrf_tiled_omp( CBLAS_LAYOUT layout,
                          1., A[ MT * k + k ], b,
                              A[ MT * n + k ], b );
         }
+        #pragma omp parallel for schedule(dynamic)
         for( m=k+1; m<MT; m++) {
             int mm = m == (MT-1) ? M - m * b : b;
 
@@ -47,8 +48,12 @@ dgetrf_tiled_omp( CBLAS_LAYOUT layout,
                          mm, kk,
                          1., A[ MT * k + k ], b,
                              A[ MT * k + m ], b );
+        }
 
+        #pragma omp parallel for collapse(2) schedule(dynamic)
+        for( m=k+1; m<MT; m++) {
             for( n=k+1; n<NT; n++) {
+                int mm = m == (MT-1) ? M - m * b : b;
                 int nn = n == (NT-1) ? N - n * b : b;
 
                 dgemm_seq( CblasColMajor, CblasNoTrans, CblasNoTrans,
