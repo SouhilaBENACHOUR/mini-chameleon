@@ -1,0 +1,16 @@
+Test: VENDOR implementation of the dgetrf (vendor)
+M= 1000 N= 1000: 3.007392e+01 GFlop/s
+M= 1000 N= 1000: 8.627995e+01 GFlop/s
+M= 1000 N= 1000: 8.692165e+01 GFlop/s
+Test: VENDOR implementation of the dgetrf (vendor)
+M= 2000 N= 2000: 1.288104e+02 GFlop/s
+M= 2000 N= 2000: 1.626151e+02 GFlop/s
+M= 2000 N= 2000: 1.629331e+02 GFlop/s
+Test: VENDOR implementation of the dgetrf (vendor)
+M= 4000 N= 4000: 2.283264e+02 GFlop/s
+M= 4000 N= 4000: 2.347301e+02 GFlop/s
+M= 4000 N= 4000: 2.354452e+02 GFlop/s
+Test: VENDOR implementation of the dgetrf (vendor)
+M= 8000 N= 8000: 2.777219e+02 GFlop/s
+M= 8000 N= 8000: 3.313814e+02 GFlop/s
+M= 8000 N= 8000: 2.827472e+02 GFlop/s
