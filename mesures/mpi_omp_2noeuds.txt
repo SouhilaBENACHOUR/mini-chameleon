@@ -1,0 +1,30 @@
+== 24 proc/noeud x 1 threads (np=48)
+M= 8000 N= 8000 b= 64: 4.264886e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.203731e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.267696e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.257741e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.248355e+02 GFlop/s
+== 12 proc/noeud x 2 threads (np=24)
+M= 8000 N= 8000 b= 64: 4.642981e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.690003e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.770083e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.687999e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.721933e+02 GFlop/s
+== 4 proc/noeud x 6 threads (np=8)
+M= 8000 N= 8000 b= 64: 5.202550e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 5.189111e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 5.251873e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 5.239360e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 5.151539e+02 GFlop/s
+== 2 proc/noeud x 12 threads (np=4)
+M= 8000 N= 8000 b= 64: 4.119181e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.622907e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.683747e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.800928e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.964860e+02 GFlop/s
+== 1 proc/noeud x 24 threads (np=2)
+M= 8000 N= 8000 b= 64: 3.029965e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.450475e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.220276e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 3.888136e+02 GFlop/s
+M= 8000 N= 8000 b= 64: 4.447027e+02 GFlop/s

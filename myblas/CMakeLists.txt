@@ -73,6 +73,7 @@ if (OpenMP_C_FOUND)
     dgemm_tiled_omp.c
     dgetrf_omp.c
     dgetrf_tiled_omp.c
+    dgetrf_tiled_mpi.c
     # ADD HERE: your OpenMP version
     PROPERTIES
     COMPILE_FLAGS ${OpenMP_C_FLAGS} )
