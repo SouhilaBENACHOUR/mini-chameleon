@@ -18,6 +18,26 @@
 #define DGETRF_CUDA_NB 128
 #endif
 
+/* Same prototype as in dgemm_cuda.c */
+int dgemm_cuda( CBLAS_LAYOUT layout, CBLAS_TRANSPOSE transA, CBLAS_TRANSPOSE transB,
+                const int M, const int N, const int K, const double alpha,
+                const double *A, const int lda, const double *B, const int ldb,
+                const double beta, double *C, const int ldc );
+
+/* Trailing update C <- beta*C + alpha*A*B, with our own kernel or with cuBLAS */
+static void
+gemm_update( int own, int m, int n, int k, const double *alpha,
+             const double *A, int lda, const double *B, int ldb,
+             const double *beta, double *C, int ldc )
+{
+    if ( own ) {
+        dgemm_cuda( CblasColMajor, CblasNoTrans, CblasNoTrans, m, n, k, *alpha, A, lda, B, ldb, *beta, C, ldc );
+    }
+    else {
+        cublasDgemm( my_cublas_handle, CUBLAS_OP_N, CUBLAS_OP_N, m, n, k, alpha, A, lda, B, ldb, beta, C, ldc );
+    }
+}
+
 static double
 wtime( void )
 {
@@ -33,6 +53,7 @@ dgetrf_cuda( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
     const double mone = -1.;
     int nb    = getenv("DGETRF_CUDA_NB") ? atoi( getenv("DGETRF_CUDA_NB") ) : DGETRF_CUDA_NB;
     int prof  = ( getenv("DGETRF_CUDA_PROFILE") != NULL );
+    int use_own = ( getenv("DGETRF_CUDA_GEMM") && !strcmp( getenv("DGETRF_CUDA_GEMM"), "cuda" ) );
     int minMN = ( M < N ) ? M : N;
     int k;
     double t0 = 0., t_diag = 0., t_trsm = 0., t_gemm = 0.;
@@ -76,7 +97,7 @@ dgetrf_cuda( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
         /* 4. trailing update: A22 <- A22 - A21 * A12 */
         TIC();
         if ( ( mrest > 0 ) && ( nrest > 0 ) ) {
-            cublasDgemm( my_cublas_handle, CUBLAS_OP_N, CUBLAS_OP_N, mrest, nrest, kb, &mone,
+            gemm_update( use_own, mrest, nrest, kb, &mone,
                          Akk + kb, lda, Akk + (size_t)kb * lda, lda, &one,
                          Akk + kb + (size_t)kb * lda, lda );
         }
