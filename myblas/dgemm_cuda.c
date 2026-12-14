@@ -5,7 +5,7 @@
  * @copyright 2019-2021 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
- * @brief Template to develop the CUDA version of the dgemm.
+ * @brief CUDA version of the dgemm (naive kernel, see dgemm_cuda_kernel.cu).
  *
  * @version 0.2.0
  * @author Mathieu Faverge
@@ -15,23 +15,26 @@
 #include "myblas.h"
 #include <string.h>
 
+/* Defined in dgemm_cuda_kernel.cu */
+void dgemm_cuda_kernel_launch( int tA, int tB, int M, int N, int K,
+                               double alpha, const double *A, int lda,
+                               const double *B, int ldb,
+                               double beta, double *C, int ldc );
+
 int dgemm_cuda  ( CBLAS_LAYOUT layout, CBLAS_TRANSPOSE transA,
                CBLAS_TRANSPOSE transB, const int M, const int N,
                const int K, const double alpha, const double *A,
                const int lda, const double *B, const int ldb,
                const double beta, double *C, const int ldc )
 {
-    if ( transA == CblasNoTrans ) {
-        if ( transB == CblasNoTrans ) {
-            return ALGONUM_NOT_IMPLEMENTED;
-        }
-        else {
-            return ALGONUM_NOT_IMPLEMENTED;
-        }
-    }
-    else {
+    if ( layout != CblasColMajor ) {
         return ALGONUM_NOT_IMPLEMENTED;
     }
+
+    int tA = ( transA != CblasNoTrans );
+    int tB = ( transB != CblasNoTrans );
+
+    dgemm_cuda_kernel_launch( tA, tB, M, N, K, alpha, A, lda, B, ldb, beta, C, ldc );
 
     return ALGONUM_SUCCESS;
 }
