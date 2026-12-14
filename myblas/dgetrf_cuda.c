@@ -19,7 +19,7 @@ dgetrf_cuda( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
 {
     const double one  =  1.;
     const double mone = -1.;
-    int nb    = DGETRF_CUDA_NB;
+    int nb    = getenv("DGETRF_CUDA_NB") ? atoi( getenv("DGETRF_CUDA_NB") ) : DGETRF_CUDA_NB;
     int minMN = ( M < N ) ? M : N;
     int k;
 
