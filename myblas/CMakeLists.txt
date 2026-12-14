@@ -93,10 +93,12 @@ if ( ENABLE_MIPP )
 endif()
 
 if ( ENABLE_CUDA )
+  cuda_compile( dgemm_cuda_kernel_obj dgemm_cuda_kernel.cu SHARED OPTIONS -arch=sm_35 -Wno-deprecated-gpu-targets )
   list( APPEND myblas_srcs
     dgemm_cublas.c
     dgemm_cuda.c
     dgetrf_cuda.c
+    ${dgemm_cuda_kernel_obj}
     )
 endif()
 

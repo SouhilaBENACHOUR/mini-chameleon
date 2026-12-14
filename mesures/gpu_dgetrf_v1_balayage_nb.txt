@@ -1,0 +1,50 @@
+nb=32
+Test: CUDA implementation of the dgetrf (cuda)
+M= 4000 N= 4000: 3.476579e+02 GFlop/s
+M= 4000 N= 4000: 3.618791e+02 GFlop/s
+M= 4000 N= 4000: 3.601103e+02 GFlop/s
+nb=32
+Test: CUDA implementation of the dgetrf (cuda)
+M= 8000 N= 8000: 4.109559e+02 GFlop/s
+M= 8000 N= 8000: 4.136244e+02 GFlop/s
+M= 8000 N= 8000: 4.133964e+02 GFlop/s
+nb=64
+Test: CUDA implementation of the dgetrf (cuda)
+M= 4000 N= 4000: 4.073477e+02 GFlop/s
+M= 4000 N= 4000: 4.500952e+02 GFlop/s
+M= 4000 N= 4000: 4.504611e+02 GFlop/s
+nb=64
+Test: CUDA implementation of the dgetrf (cuda)
+M= 8000 N= 8000: 5.684983e+02 GFlop/s
+M= 8000 N= 8000: 5.830543e+02 GFlop/s
+M= 8000 N= 8000: 5.811234e+02 GFlop/s
+nb=128
+Test: CUDA implementation of the dgetrf (cuda)
+M= 4000 N= 4000: 4.600558e+02 GFlop/s
+M= 4000 N= 4000: 5.086770e+02 GFlop/s
+M= 4000 N= 4000: 5.104421e+02 GFlop/s
+nb=128
+Test: CUDA implementation of the dgetrf (cuda)
+M= 8000 N= 8000: 7.080177e+02 GFlop/s
+M= 8000 N= 8000: 7.192438e+02 GFlop/s
+M= 8000 N= 8000: 7.230409e+02 GFlop/s
+nb=256
+Test: CUDA implementation of the dgetrf (cuda)
+M= 4000 N= 4000: 4.149151e+02 GFlop/s
+M= 4000 N= 4000: 4.764522e+02 GFlop/s
+M= 4000 N= 4000: 4.758145e+02 GFlop/s
+nb=256
+Test: CUDA implementation of the dgetrf (cuda)
+M= 8000 N= 8000: 7.232999e+02 GFlop/s
+M= 8000 N= 8000: 7.357361e+02 GFlop/s
+M= 8000 N= 8000: 7.351006e+02 GFlop/s
+nb=512
+Test: CUDA implementation of the dgetrf (cuda)
+M= 4000 N= 4000: 3.161260e+02 GFlop/s
+M= 4000 N= 4000: 3.402052e+02 GFlop/s
+M= 4000 N= 4000: 3.377460e+02 GFlop/s
+nb=512
+Test: CUDA implementation of the dgetrf (cuda)
+M= 8000 N= 8000: 6.391387e+02 GFlop/s
+M= 8000 N= 8000: 6.523144e+02 GFlop/s
+M= 8000 N= 8000: 6.526712e+02 GFlop/s

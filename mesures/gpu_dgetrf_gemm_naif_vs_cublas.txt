@@ -1,0 +1,16 @@
+GEMM=cublas
+dgetrf_cuda profile nb=128: diag 0.0320 s, trsm 0.0195 s, gemm 0.0485 s
+dgetrf_cuda profile nb=128: diag 0.0163 s, trsm 0.0195 s, gemm 0.0485 s
+dgetrf_cuda profile nb=128: diag 0.0161 s, trsm 0.0195 s, gemm 0.0483 s
+Test: CUDA implementation of the dgetrf (cuda)
+M= 4000 N= 4000: 4.083537e+02 GFlop/s
+M= 4000 N= 4000: 5.048782e+02 GFlop/s
+M= 4000 N= 4000: 5.067434e+02 GFlop/s
+GEMM=cuda
+dgetrf_cuda profile nb=128: diag 0.0235 s, trsm 0.0195 s, gemm 0.4157 s
+dgetrf_cuda profile nb=128: diag 0.0174 s, trsm 0.0195 s, gemm 0.4149 s
+dgetrf_cuda profile nb=128: diag 0.0171 s, trsm 0.0195 s, gemm 0.4150 s
+Test: CUDA implementation of the dgetrf (cuda)
+M= 4000 N= 4000: 9.210731e+01 GFlop/s
+M= 4000 N= 4000: 9.434482e+01 GFlop/s
+M= 4000 N= 4000: 9.440202e+01 GFlop/s
