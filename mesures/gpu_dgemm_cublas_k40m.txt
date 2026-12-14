@@ -1,0 +1,30 @@
+Test: cuBLAS implementation of the dgemm (cublas)
+tA=NoTrans tB=NoTrans M=  500 N=  500 K=  500:     117.757890 GFlop/s
+tA=NoTrans tB=NoTrans M=  500 N=  500 K=  500:     541.125541 GFlop/s
+tA=NoTrans tB=NoTrans M=  500 N=  500 K=  500:     549.450549 GFlop/s
+tA=NoTrans tB=NoTrans M=  500 N=  500 K=  500:     548.245614 GFlop/s
+tA=NoTrans tB=NoTrans M=  500 N=  500 K=  500:     545.851528 GFlop/s
+Test: cuBLAS implementation of the dgemm (cublas)
+tA=NoTrans tB=NoTrans M= 1000 N= 1000 K= 1000:     870.322019 GFlop/s
+tA=NoTrans tB=NoTrans M= 1000 N= 1000 K= 1000:     914.076782 GFlop/s
+tA=NoTrans tB=NoTrans M= 1000 N= 1000 K= 1000:     912.408759 GFlop/s
+tA=NoTrans tB=NoTrans M= 1000 N= 1000 K= 1000:     904.568069 GFlop/s
+tA=NoTrans tB=NoTrans M= 1000 N= 1000 K= 1000:     904.977376 GFlop/s
+Test: cuBLAS implementation of the dgemm (cublas)
+tA=NoTrans tB=NoTrans M= 2000 N= 2000 K= 2000:    1079.039655 GFlop/s
+tA=NoTrans tB=NoTrans M= 2000 N= 2000 K= 2000:    1087.473663 GFlop/s
+tA=NoTrans tB=NoTrans M= 2000 N= 2000 K= 2000:    1065.530101 GFlop/s
+tA=NoTrans tB=NoTrans M= 2000 N= 2000 K= 2000:    1087.991296 GFlop/s
+tA=NoTrans tB=NoTrans M= 2000 N= 2000 K= 2000:    1087.621508 GFlop/s
+Test: cuBLAS implementation of the dgemm (cublas)
+tA=NoTrans tB=NoTrans M= 4000 N= 4000 K= 4000:    1159.567336 GFlop/s
+tA=NoTrans tB=NoTrans M= 4000 N= 4000 K= 4000:    1161.008263 GFlop/s
+tA=NoTrans tB=NoTrans M= 4000 N= 4000 K= 4000:    1161.798609 GFlop/s
+tA=NoTrans tB=NoTrans M= 4000 N= 4000 K= 4000:    1161.566663 GFlop/s
+tA=NoTrans tB=NoTrans M= 4000 N= 4000 K= 4000:    1160.460921 GFlop/s
+Test: cuBLAS implementation of the dgemm (cublas)
+tA=NoTrans tB=NoTrans M= 8000 N= 8000 K= 8000:    1193.613700 GFlop/s
+tA=NoTrans tB=NoTrans M= 8000 N= 8000 K= 8000:    1193.839137 GFlop/s
+tA=NoTrans tB=NoTrans M= 8000 N= 8000 K= 8000:    1193.010172 GFlop/s
+tA=NoTrans tB=NoTrans M= 8000 N= 8000 K= 8000:    1193.807126 GFlop/s
+tA=NoTrans tB=NoTrans M= 8000 N= 8000 K= 8000:    1193.744499 GFlop/s
