@@ -3,10 +3,14 @@
  * @brief CUDA version of the dgetrf (blocked LU without pivoting).
  *        A is a device pointer. Diagonal block is factorized on the host,
  *        the panel/row updates (dtrsm) and the trailing update (dgemm) use cuBLAS.
+ *        Env: DGETRF_CUDA_NB (block size), DGETRF_CUDA_PROFILE (time per phase).
  */
+#define _POSIX_C_SOURCE 199309L
 #include "myblas.h"
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <time.h>
 #include <cuda_runtime.h>
 #include <cublas_v2.h>
 
@@ -14,14 +18,27 @@
 #define DGETRF_CUDA_NB 128
 #endif
 
+static double
+wtime( void )
+{
+    struct timespec t;
+    clock_gettime( CLOCK_MONOTONIC, &t );
+    return (double)t.tv_sec + 1e-9 * (double)t.tv_nsec;
+}
+
 int
 dgetrf_cuda( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
 {
     const double one  =  1.;
     const double mone = -1.;
     int nb    = getenv("DGETRF_CUDA_NB") ? atoi( getenv("DGETRF_CUDA_NB") ) : DGETRF_CUDA_NB;
+    int prof  = ( getenv("DGETRF_CUDA_PROFILE") != NULL );
     int minMN = ( M < N ) ? M : N;
     int k;
+    double t0 = 0., t_diag = 0., t_trsm = 0., t_gemm = 0.;
+
+#define TIC() do { if ( prof ) { cudaDeviceSynchronize(); t0 = wtime(); } } while (0)
+#define TOC( x ) do { if ( prof ) { cudaDeviceSynchronize(); (x) += wtime() - t0; } } while (0)
 
     if ( layout != CblasColMajor ) {
         return ALGONUM_NOT_IMPLEMENTED;
@@ -36,34 +53,43 @@ dgetrf_cuda( CBLAS_LAYOUT layout, int M, int N, double *A, int lda )
         double *Akk   = A + k + (size_t)k * lda;
 
         /* 1. diagonal block: GPU -> CPU, LU, CPU -> GPU */
+        TIC();
         cublasGetMatrix( kb, kb, sizeof(double), Akk, lda, hdiag, kb );
         dgetrf_seq( CblasColMajor, kb, kb, hdiag, kb );
         cublasSetMatrix( kb, kb, sizeof(double), hdiag, kb, Akk, lda );
+        TOC( t_diag );
 
-        /* 2. column panel: A21 <- A21 * U11^-1 */
+        /* 2. column panel and 3. row panel */
+        TIC();
         if ( mrest > 0 ) {
             cublasDtrsm( my_cublas_handle, CUBLAS_SIDE_RIGHT, CUBLAS_FILL_MODE_UPPER,
                          CUBLAS_OP_N, CUBLAS_DIAG_NON_UNIT, mrest, kb, &one,
                          Akk, lda, Akk + kb, lda );
         }
-
-        /* 3. row panel: A12 <- L11^-1 * A12 */
         if ( nrest > 0 ) {
             cublasDtrsm( my_cublas_handle, CUBLAS_SIDE_LEFT, CUBLAS_FILL_MODE_LOWER,
                          CUBLAS_OP_N, CUBLAS_DIAG_UNIT, kb, nrest, &one,
                          Akk, lda, Akk + (size_t)kb * lda, lda );
         }
+        TOC( t_trsm );
 
         /* 4. trailing update: A22 <- A22 - A21 * A12 */
+        TIC();
         if ( ( mrest > 0 ) && ( nrest > 0 ) ) {
             cublasDgemm( my_cublas_handle, CUBLAS_OP_N, CUBLAS_OP_N, mrest, nrest, kb, &mone,
                          Akk + kb, lda, Akk + (size_t)kb * lda, lda, &one,
                          Akk + kb + (size_t)kb * lda, lda );
         }
+        TOC( t_gemm );
     }
 
     cudaDeviceSynchronize();
     free( hdiag );
+
+    if ( prof ) {
+        fprintf( stderr, "dgetrf_cuda profile nb=%d: diag %.4f s, trsm %.4f s, gemm %.4f s\n",
+                 nb, t_diag, t_trsm, t_gemm );
+    }
     return ALGONUM_SUCCESS;
 }
 
